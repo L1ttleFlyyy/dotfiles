@@ -1,2 +1,3 @@
 .codex/hooks/inject_unslop.sh
 .codex/skills/unslop/SKILL.md
+.config/tmux/tmux-portal-theme.sh

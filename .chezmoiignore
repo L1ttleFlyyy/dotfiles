@@ -35,6 +35,9 @@ Library/
 .config/konsolerc
 .local/share/konsole/
 .local/bin/konsole
+.local/bin/wl-paste
+.local/bin/wl-copy
+.config/environment.d/
 {{- end }}
 
 {{- if not .isWorkMac }}

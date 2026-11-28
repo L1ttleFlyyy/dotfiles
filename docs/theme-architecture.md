@@ -31,10 +31,17 @@ tmux owns theme state for each tmux server.
   changes carry no new information — they only produced bursts of concurrent
   re-sources, which raced inside tpm and surfaced as `tpm returned 1`.
 
-This avoids background OSC probes from tmux jobs. `#(...)` status jobs have no
-interactive tty, so they cannot reliably ask the outer terminal via OSC 11.
+Terminals without DEC mode 2031 (Konsole) leave `#{client_theme}` empty. For
+them `client-attached[2]` runs `tmux-osc11-theme.sh`, which asks the terminal's
+background with OSC 11 once per attach and picks light/dark by luminance, so it
+follows the terminal itself, not the desktop setting (a Konsole profile need not
+match it; the XDG portal answered "light" for a dark Konsole). The query runs in
+a short-lived window of the client's session: a `run-shell` or `#(...)` job has
+no tty of its own (the client tty belongs to tmux), and a pane in a detached
+session gets no answer. No live updates for these terminals: a theme flip shows
+at the next attach.
 
-### Unresolved: pane background vs. OSC 11 proxying
+### Pane background vs. OSC 11 proxying
 
 `window-style` and `window-active-style` were originally set to the selected
 theme background, so that applications inside tmux could read the theme back out
@@ -43,9 +50,10 @@ inherit the outer terminal background instead — this is what keeps a transpare
 nvim and blank shell space seamless when the host terminal's theme is neither
 catppuccin nor gruvbox.
 
-These two goals conflict, and the second one won without the first being
-re-checked. Whether tmux still answers OSC 11 usefully with `bg=default` has not
-been verified. If nvim inside tmux stops following the theme, look here first.
+These two goals looked in conflict, but with `bg=default` tmux answers a pane's
+OSC 11 with the attached client's own background (checked in tmux 3.8 under
+Konsole: a dark profile answered `rgb:2424/2727/3a3a` while the tmux theme was
+light). Which client answers when several are attached is unchecked.
 
 ### nvim
 
