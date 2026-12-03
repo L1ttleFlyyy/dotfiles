@@ -1,2 +1,4 @@
 {{ template "AGENTS-CHAT.md.tmpl" . -}}
 {{ template "AGENTS-CODE.md.tmpl" . -}}
+{{- /* Per-machine overrides kept out of chezmoi; Claude Code skips the import if the file is absent. */}}
+@~/.claude/MY-CLAUDE-LOCAL.md
