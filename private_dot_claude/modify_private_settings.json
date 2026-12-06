@@ -35,6 +35,8 @@
   | setValueAtPath "enableWorkflows" false
   | setValueAtPath "workflowKeywordTriggerEnabled" false
   | setValueAtPath "awaySummaryEnabled" false
+  | setValueAtPath "autoCompactWindow" 400000
+  | setValueAtPath "idleCompaction" false
   | setValueAtPath "skipDangerousModePermissionPrompt" true
   | setValueAtPath "remoteControlAtStartup" true
   | setValueAtPath "permissions.defaultMode" "auto"
