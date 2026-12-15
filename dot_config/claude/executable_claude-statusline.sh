@@ -21,10 +21,15 @@ eval "$(cat | jq -r '
   @sh "ctx_used_tokens=\(.context_window.total_input_tokens // 0)",
   @sh "ctx_size=\(.context_window.context_window_size // 200000)",
   @sh "ctx_pct=\(.context_window.used_percentage // 0)",
-  @sh "worktree_name=\(.worktree.name // "")"
+  @sh "worktree_name=\(.worktree.name // "")",
+  @sh "effort=\(.effort.level // "")",
+  @sh "session_id=\(.session_id // "")"
 ')"
 
-# Context percentage is pre-computed by Claude Code (.context_window.used_percentage).
+# used_percentage is measured against the auto-compact window (v2.1.336+), not
+# context_window_size, so the bar tracks "distance to compaction". The payload
+# does not expose the window itself, so the label shows the percentage instead
+# of a "used/limit" pair, which would mix the two denominators (359k/1.0M at 90%).
 # Coerce to an integer for bar math (the field may be a float like 23.5).
 ctx_int=${ctx_pct%%.*}
 [ -z "$ctx_int" ] && ctx_int=0
@@ -45,7 +50,6 @@ human_tokens() {
 }
 
 used=$(human_tokens "$ctx_used_tokens")
-limit=$(human_tokens "$ctx_size")
 
 # Progress bar: 10-char bar
 filled=$((ctx_int / 10))
@@ -64,7 +68,7 @@ else
     ctx_color="\033[31m"  # red
 fi
 
-ctx_display="\033[36m${icon_ctx}\033[0m ${ctx_color}${bar}\033[0m \033[36m${used}/${limit}\033[0m"
+ctx_display="\033[36m${icon_ctx}\033[0m ${ctx_color}${bar}\033[0m \033[36m${used} ${ctx_int}%\033[0m"
 
 # Debug mode: set DEBUG_STATUSLINE=1 to see raw values
 if [ "$DEBUG_STATUSLINE" = "1" ]; then
@@ -130,6 +134,7 @@ shorten_dir() {
 dir_display=$(shorten_dir "$cwd")
 
 # --- Git (rich p10k-style) ---
+git_segment() {
 git_info=""
 if [ -n "$cwd" ] && GIT_OPTIONAL_LOCKS=0 git -C "$cwd" rev-parse --is-inside-work-tree &>/dev/null; then
     branch=$(GIT_OPTIONAL_LOCKS=0 git -C "$cwd" symbolic-ref --short HEAD 2>/dev/null)
@@ -175,6 +180,20 @@ if [ -n "$cwd" ] && GIT_OPTIONAL_LOCKS=0 git -C "$cwd" rev-parse --is-inside-wor
         git_info="\033[32m${icon_git} ${branch}\033[0m${git_suffix}"
     fi
 fi
+printf '%s' "$git_info"
+}
+
+# git status is slow in large repos and the script runs on every event plus
+# refreshInterval, so reuse the result for 30s. Key on session_id (stable per
+# session, unlike $$) and cwd (it can change mid-session).
+git_cache="${TMPDIR:-/tmp}/claude-statusline-git-${session_id}-$(printf '%s' "$cwd" | cksum | cut -d' ' -f1)"
+git_mtime=$(stat -c %Y "$git_cache" 2>/dev/null || stat -f %m "$git_cache" 2>/dev/null || echo 0)
+if [ $(( $(date +%s) - git_mtime )) -lt 30 ]; then
+    git_info=$(cat "$git_cache")
+else
+    git_info=$(git_segment)
+    printf '%s' "$git_info" > "$git_cache"
+fi
 
 # --- Worktree ---
 wt_info=""
@@ -183,7 +202,10 @@ if [ -n "$worktree_name" ]; then
 fi
 
 # --- Output ---
-output="\033[1;35m${icon_brain} ${model_short}\033[0m${SEP}${ctx_display}"
+effort_info=""
+[ -n "$effort" ] && effort_info=" \033[35m${effort}\033[0m"
+
+output="\033[1;35m${icon_brain} ${model_short}\033[0m${effort_info}${SEP}${ctx_display}"
 
 _port="${APPLE_CLAUDE_CODE_PORT:-$PROXY_PORT}"
 if [ -n "$_port" ]; then

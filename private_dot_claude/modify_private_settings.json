@@ -54,5 +54,6 @@
   | setValueAtPath "attribution.pr" ""
   | setValueAtPath "statusLine.type" "command"
   | setValueAtPath "statusLine.command" "bash ~/.config/claude/claude-statusline.sh"
+  | setValueAtPath "statusLine.refreshInterval" 15
   | setValueAtPath "hooks.Notification" $notify
   | toPrettyJson }}
