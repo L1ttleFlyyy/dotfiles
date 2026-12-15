@@ -26,18 +26,11 @@ Library/
 .config/Code/
 {{- end }}
 
-{{- if ne .chezmoi.os "linux" }}
-.config/systemd/
-{{- end }}
-
 {{- if ne (dig "id" "none" .chezmoi.osRelease) "bazzite" }}
 .bashrc.d/
 .config/konsolerc
 .local/share/konsole/
 .local/bin/konsole
-.local/bin/wl-paste
-.local/bin/wl-copy
-.config/environment.d/
 {{- end }}
 
 {{- if not .isWorkMac }}
