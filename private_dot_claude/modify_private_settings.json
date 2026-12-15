@@ -27,6 +27,14 @@
 {{- $deny := dig "permissions" "deny" (list) $data -}}
 {{- if not (has "SendFeedback" $deny) -}}
 {{-   $deny = append $deny "SendFeedback" -}}
+{{- end -}}
+
+{{- /* Linux: the Bash tool runs bash, as agents assume. Without this it follows
+       $SHELL, which tmux sets to its default-shell (zsh, see tmux.conf), so
+       every claude started in tmux got zsh (no word splitting of $vars, …).
+       The login shell stays bash; zsh is only the interactive shell. */ -}}
+{{- if eq .chezmoi.os "linux" -}}
+{{-   $data = $data | setValueAtPath "env.CLAUDE_CODE_SHELL" "/bin/bash" -}}
 {{- end }}
 
 {{ $data

@@ -5,6 +5,9 @@
 # zsh, so a `bash` typed inside zsh stays bash instead of bouncing back.
 if [[ $- == *i* ]] && [ -z "${BASH_ZSH_HANDOFF:-}" ] && [ -x /home/linuxbrew/.linuxbrew/bin/zsh ]; then
     export BASH_ZSH_HANDOFF=1
+    # SHELL names the interactive shell for what starts one (tmux, editors,
+    # terminals); the login shell in passwd stays bash.
+    export SHELL=/home/linuxbrew/.linuxbrew/bin/zsh
     if shopt -q login_shell; then
         exec /home/linuxbrew/.linuxbrew/bin/zsh -l
     fi
