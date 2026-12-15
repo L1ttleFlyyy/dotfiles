@@ -26,8 +26,11 @@ Library/
 .config/Code/
 {{- end }}
 
-{{- if ne (dig "id" "none" .chezmoi.osRelease) "bazzite" }}
+{{- if or (ne .chezmoi.os "linux") .isWorkLinux }}
 .bashrc.d/
+{{- end }}
+
+{{- if ne (dig "id" "none" .chezmoi.osRelease) "bazzite" }}
 .config/konsolerc
 .local/share/konsole/
 .local/bin/konsole
