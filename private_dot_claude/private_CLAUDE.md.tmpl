@@ -1,4 +1,57 @@
 {{ template "AGENTS-CHAT.md.tmpl" . -}}
 {{ template "AGENTS-CODE.md.tmpl" . -}}
+{{- if not .isWorkLinux }}
+# Codex as a second opinion
+Codex (GPT) is usable when `codex login status` succeeds. It is a larger model
+from a different lineage, so its blind spots differ from yours. Use it as a
+sparring partner, not a subordinate: the value is in the ideas you would not
+have reached alone and in the disagreements that force you to check.
+
+## When to consult it
+- Before committing to a design or an irreversible step: ask for distinct
+  alternatives and their costs.
+- When stuck: after a couple of failed hypotheses, give it the symptoms and what
+  you have ruled out, and ask for new hypotheses.
+- Before acting on a conclusion that matters: ask it to find counterexamples.
+- For long-tail knowledge and wide reading (niche toolchains, old protocols,
+  unfamiliar codebases, long issue threads): run it in the background while
+  you keep working.
+
+Skip it for routine work you can settle yourself. Do not use it as your code
+reviewer: it pursues every corner case, and acting on them bloats the code.
+
+## How to call it
+It cannot see this conversation, so make the prompt self-contained: the
+question, the relevant context, what you currently believe and why. Ask for
+file:line citations. Keep personal information out of prompts.
+
+```sh
+codex exec -m gpt-6.3-astra -s read-only -C <dir> --skip-git-repo-check \
+  --json -o <answer.md> "<prompt>" </dev/null > <events.jsonl> 2><log>
+```
+
+`<dir>` is the repository at hand, or a source checkout under the scratchpad.
+
+- `</dev/null` is required: when stdin is not a terminal, `codex exec` reads it
+  to EOF and appends it to the prompt, so with the open stdin of a background
+  job it waits forever, silently ("Reading additional input from stdin...").
+- To continue the exchange in the same session (it keeps the cwd, sandbox and
+  context), take the id with `jq -r 'select(.type=="thread.started")
+  .thread_id' <events.jsonl>`, then
+  `codex exec resume <id> --skip-git-repo-check -o <answer2.md> "<follow-up>" </dev/null`.
+  Do not pass `--ephemeral`: it keeps no rollout, and resume then fails
+  ("no rollout found for thread id").
+
+## Weighing its answer
+You make the call; its answer is input.
+- It hedges by habit ("cannot prove", "does not imply"). Read past the hedging
+  to the substance, and keep your own conclusions decisive.
+- Filter its edge cases by likelihood and cost. Act on the ones that can occur
+  in this project; do not add defensive code for the rest.
+- Verify any claim a decision rests on before acting on it.
+- When you disagree, settle it with evidence (read the code, run it), or push
+  back in a follow-up, rather than deferring either way. Tell the user when the
+  exchange changed your plan.
+{{- end }}
 {{- /* Per-machine overrides kept out of chezmoi; Claude Code skips the import if the file is absent. */}}
 @~/.claude/MY-CLAUDE-LOCAL.md
