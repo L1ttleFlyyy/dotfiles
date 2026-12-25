@@ -37,6 +37,23 @@
 {{-   $data = $data | setValueAtPath "env.CLAUDE_CODE_SHELL" "/bin/bash" -}}
 {{- end }}
 
+{{- /* Personal machines: no telemetry, error reports or /feedback, and no
+       Remote Control: agents are reached through Paseo. DISABLE_TELEMETRY also
+       stops feature-flag fetching, so flag-gated features go away (Remote
+       Control, ultrareview, /ship, /restart, …; list in the env-vars docs). Not
+       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: it also stops auto-update.
+       Work machines keep the defaults: the employer's wrapper and policy
+       decide there. */ -}}
+{{- if .isWork -}}
+{{-   $data = $data | setValueAtPath "remoteControlAtStartup" true -}}
+{{- else -}}
+{{-   $data = $data
+        | setValueAtPath "env.DISABLE_TELEMETRY" "1"
+        | setValueAtPath "env.DISABLE_ERROR_REPORTING" "1"
+        | setValueAtPath "env.DISABLE_FEEDBACK_COMMAND" "1"
+        | setValueAtPath "remoteControlAtStartup" false -}}
+{{- end }}
+
 {{ $data
   | setValueAtPath "env.ENABLE_CLAUDEAI_MCP_SERVERS" "false"
   | setValueAtPath "autoMemoryEnabled" false
@@ -46,7 +63,6 @@
   | setValueAtPath "autoCompactWindow" 400000
   | setValueAtPath "idleCompaction" false
   | setValueAtPath "skipDangerousModePermissionPrompt" true
-  | setValueAtPath "remoteControlAtStartup" true
   | setValueAtPath "permissions.defaultMode" "auto"
   | setValueAtPath "permissions.deny" $deny
   | setValueAtPath "tui" "fullscreen"

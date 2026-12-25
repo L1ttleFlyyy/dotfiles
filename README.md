@@ -86,6 +86,14 @@ byte-level diff may reappear; unmanaged values remain preserved. On a fresh
 machine (empty stdin) it emits just the policy set and Claude Code fills in the
 rest at runtime.
 
+On personal machines (not `.isWork`) it also turns off telemetry, error
+reporting and `/feedback` (`DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`,
+`DISABLE_FEEDBACK_COMMAND`) and Remote Control at startup: agents there are
+reached through Paseo. `DISABLE_TELEMETRY` also stops feature-flag fetching, so
+flag-gated features (Remote Control, ultrareview, `/ship`, `/restart`, `claude
+import`, …) are unavailable; the full list is in Claude Code's env-vars docs.
+Work machines keep the defaults.
+
 ## Comparing changes
 
 `diff.command` is set to `nvim`, so a bare `chezmoi diff` opens an interactive
