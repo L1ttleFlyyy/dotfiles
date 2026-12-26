@@ -1,6 +1,11 @@
 {{ template "AGENTS-CHAT.md.tmpl" . -}}
 {{ template "AGENTS-CODE.md.tmpl" . -}}
 
+# Project instructions
+- A line `@<path>` in a project instruction file (AGENTS.md or CLAUDE.md) is an
+  import: read that file, relative to the instruction file's directory, before
+  starting the task.
+
 # Scope and stopping
 - Done means the stated scope is satisfied and the repo's existing checks pass. That is the completion signal; do not invent an additional one.
 - The stated scope is the whole deliverable. Finish it, then stop and report. Adjacent problems you notice get reported, not fixed.

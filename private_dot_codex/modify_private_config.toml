@@ -27,6 +27,7 @@
   | setValueAtPath "memories.generate_memories" false
   | setValueAtPath "memories.use_memories" false
   | setValueAtPath "memories.disable_on_external_context" true
+  | setValueAtPath "project_doc_fallback_filenames" (list "CLAUDE.md")
   | setValueAtPath "tui.status_line" (list
       "model-with-reasoning"
       "current-dir"
