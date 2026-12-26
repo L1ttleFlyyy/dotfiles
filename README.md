@@ -61,6 +61,19 @@ Because the keys are captured at init time, a config that predates one of them
 leaves it undefined and every template referencing it fails to render. Re-run
 `chezmoi init` after adding a flag.
 
+## Konsole (Bazzite)
+
+The terminal on Bazzite is Konsole, kept to look like Ghostty on macOS:
+`dot_local/share/konsole/` holds two appearance-only profiles (`Default.profile`:
+Catppuccin Macchiato, FiraCode Nerd Font 12, which KDE's 96 dpi makes about
+Ghostty's 16 px; `Light.profile`: Gruvbox Material Light) and their color
+schemes, deployed on Bazzite only (`.chezmoiignore`). The login shell stays bash
+and hands interactive shells to Homebrew's zsh (`~/.bashrc.d/zsh`), so the
+profiles need no `Command=`. `konsolerc` is `create_`: written only when
+missing, since Konsole keeps runtime state in it. The light/dark profile is
+picked per new window by `dot_local/bin/executable_konsole` (see its header);
+tmux under Konsole is covered in `docs/theme-architecture.md`.
+
 ## Codex configuration
 
 `dot_codex/modify_config.toml` manages a small policy set in
