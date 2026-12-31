@@ -3,6 +3,9 @@
 #{- $isWorkMac := and (eq .chezmoi.os "darwin") (eq .chezmoi.username "cxcx")}#
 #{- $isWorkLinux := and (eq .chezmoi.os "linux") (eq (dig "id" "none" .chezmoi.osRelease) "rhel")}#
 #{- $isWork := or $isWorkMac $isWorkLinux }#
+# File modes independent of who applies: a bootstrap run through sudo (umask 022)
+# and a login session on Ubuntu 26.04 (umask 002) otherwise disagree.
+umask = 0o022
 [edit]
     apply = false
 [diff]
